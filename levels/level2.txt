@@ -1,0 +1,39 @@
+@name THE HIVE REACTOR
+@subtitle Episode 2 - Take the fight to the Pixel Warlord.
+@fog 0.08 0.03 0.10 0.02
+@ambient 0.38 0.32 0.42
+@sun 0.45 0.20 0.35
+@yaw 180
+@boss
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVV;;;;;;;;;;;;;;;;;;;;;;;;VVVVVVVV
+VVVVVVVV;;n;;;;;;;;;;;;;;;;;;n;;VVVVVVVV
+VVVVVVVV;;;;;C;;;;;;;;;;;;C;;;;;VVVVVVVV
+VVVVVVVV;;;;;;;;;;;W;;;;;;;;;;;;VVVVVVVV
+VVVVVVVV;;x;;;;;;;;;;;;;;;;;;x;;VVVVVVVV
+VVVVVVVV;;;;;C;;;;;;;;;;;;C;;;;;VVVVVVVV
+VVVVVVVV;;O;;;;;;;;;;;;;;;;;;+;;VVVVVVVV
+VVVVVVVV;;;;;;;;;;;;;;;;;;;;;;;;VVVVVVVV
+VVVVVVVV;;n;;;o;;;;;;;;;e;;;;n;;VVVVVVVV
+VVVVVVVVKKKKKKKKKKKYKKKKKKKKKKKKVVVVVVVV
+VVVVVVVVKKKKKKKKK::l::KKKKKKKKKKVVVVVVVV
+VVVVVVVVKKKKKKKKKKKRKKKKKKKKKKKKVVVVVVVV
+V......K::::::::::l::l::::::::::K......V
+V.l..g.K::g::::::::::::::::::g::K.l....V
+V......K::::c:::::::::::::::c:::K..d...V
+V..y...K:::::::d::::::::d:::::::K......V
+Vg....HK~~~~~~~c~~~~~~~~c~~~~~~~K..u...V
+V......K~~~~~~~c~~~~~~~~c~~~~~~~K....r.V
+V.l..g.D:::::::::::u::::::::::::D......V
+V......K::::c::::::::::::::c::::K.l.d..V
+V..ee..K::g:::::l:::::::l:::::g:K......V
+V...g..K::::::::::::::::::::::::K..+5..V
+V..l4..K::::::x::::::::::x::::::K....o.V
+V......K:::::::::::::::::::::::aK.l....V
+VKKKKKKKKKKKKKKKKKKDKKKKKKKKKKKKKKKKKKKV
+VVVVVVVVVVVVVKKK:::::::::::KKKVVVVVVVVVV
+VVVVVVVVVVVVVKKK::l::g::l::KKKVVVVVVVVVV
+VVVVVVVVVVVVVKKK:::::3:::::SOKVVVVVVVVVV
+VVVVVVVVVVVVVKKK:::e:P:H:::KKKVVVVVVVVVV
+VVVVVVVVVVVVVKKK:::::::::::KKKVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
