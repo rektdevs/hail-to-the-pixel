@@ -1,0 +1,124 @@
+@name DOWNTOWN MELTDOWN
+@subtitle Episode 1 - The aliens trashed your favourite arcade.
+@fog 0.10 0.05 0.16 0.016
+@ambient 0.40 0.36 0.46
+@sun 0.30 0.25 0.40
+@yaw 90
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T;;;;;;;;n;;;;;;;;;;;;;;n;;;;;;;;;;;;;n;;;;T
+T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T
+T,P,,,,,,,,,,,,,x,,,,,,,,,,,,,,,,,,g,,,,,,,T
+T,,,,,,,,,,,,,,,,,,,,g,,,,,,,,,,,,,,,,,,a,,T
+T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T
+T,,,c,,,,,,,,,g,,,,,,,,,,,,,,x,x,,,,,,,,,,,T
+T,,,cC,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,g,,,,T
+T,,,,,,,,,,H,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T
+T;;;n;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;n;;;;;;T
+T######D########;;;;;MMMMMMMMMMRMMMMMMMMMMMT
+T#..l......ccc.#;,,,;M::l:::::::c:::::Cb::MT
+T#......g..ccc.#;,,,;M::::::::::::::::C:lcMT
+T#.g...........#;,x,;M::::d:::::::::::CCCCMT
+T#......l......#;,,,;M:::::c:::::::::::cc:MT
+T#..H........g.#;,g,;M::cc::::u:::::l:::::MT
+T#.............#;,,,;M::cC::::::::::g:::::MT
+T####D#####D####;,,,;M::::::::4:::::::::::MT
+T#..l.g.#...#A.#;x,,;M::l:::::d:::::cc::g:MT
+T#g.....#.l.S.O#;,,,;M:x:::::::::x:::C::::MT
+T#....r.#...#oo#;,,d;Ma::g:::::l::::::e:::MT
+T#e.....#.e.####;,,,;MMMMMMMMMMBMMMMMMMMMMMT
+T###############,,,,,M::::l::::::::::l::::MT
+T;;;;;;;;;;;;;;;,,,,,M::g:~~~~~~~~~~~~::d:MT
+T,,,,x,,,,,,,,,,,,,,,M:::~~c~~~c~~~c~~~:::MT
+T,,d,,,,,,,,g,,,,,x,,M::H~~~~~~~~~~~~~~::+MT
+T,5,,,,,,n,,,,,,,,,,,M:g:::::::l::::::::g:MT
+T,,,x,,,,,,,,,d,,,,o,M::::::::::::::::::::MT
+T,o,,,,,,,,,,,,,,,,,eMMMMMMMMMMEMMMMMMMMMMMT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+@name THE HIVE REACTOR
+@subtitle Episode 2 - Take the fight to the Pixel Warlord.
+@fog 0.08 0.03 0.10 0.02
+@ambient 0.38 0.32 0.42
+@sun 0.45 0.20 0.35
+@yaw 180
+@boss
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+VVVVVVVV;;;;;;;;;;;;;;;;;;;;;;;;VVVVVVVV
+VVVVVVVV;;n;;;;;;;;;;;;;;;;;;n;;VVVVVVVV
+VVVVVVVV;;;;;C;;;;;;;;;;;;C;;;;;VVVVVVVV
+VVVVVVVV;;;;;;;;;;;W;;;;;;;;;;;;VVVVVVVV
+VVVVVVVV;;x;;;;;;;;;;;;;;;;;;x;;VVVVVVVV
+VVVVVVVV;;;;;C;;;;;;;;;;;;C;;;;;VVVVVVVV
+VVVVVVVV;;O;;;;;;;;;;;;;;;;;;+;;VVVVVVVV
+VVVVVVVV;;;;;;;;;;;;;;;;;;;;;;;;VVVVVVVV
+VVVVVVVV;;n;;;o;;;;;;;;;e;;;;n;;VVVVVVVV
+VVVVVVVVKKKKKKKKKKKYKKKKKKKKKKKKVVVVVVVV
+VVVVVVVVKKKKKKKKK::l::KKKKKKKKKKVVVVVVVV
+VVVVVVVVKKKKKKKKKKKRKKKKKKKKKKKKVVVVVVVV
+V......K::::::::::l::l::::::::::K......V
+V.l..g.K::g::::::::::::::::::g::K.l....V
+V......K::::c:::::::::::::::c:::K..d...V
+V..y...K:::::::d::::::::d:::::::K......V
+Vg....HK~~~~~~~c~~~~~~~~c~~~~~~~K..u...V
+V......K~~~~~~~c~~~~~~~~c~~~~~~~K....r.V
+V.l..g.D:::::::::::u::::::::::::D......V
+V......K::::c::::::::::::::c::::K.l.d..V
+V..ee..K::g:::::l:::::::l:::::g:K......V
+V...g..K::::::::::::::::::::::::K..+5..V
+V..l4..K::::::x::::::::::x::::::K....o.V
+V......K:::::::::::::::::::::::aK.l....V
+VKKKKKKKKKKKKKKKKKKDKKKKKKKKKKKKKKKKKKKV
+VVVVVVVVVVVVVKKK:::::::::::KKKVVVVVVVVVV
+VVVVVVVVVVVVVKKK::l::g::l::KKKVVVVVVVVVV
+VVVVVVVVVVVVVKKK:::::3:::::SOKVVVVVVVVVV
+VVVVVVVVVVVVVKKK:::e:P:H:::KKKVVVVVVVVVV
+VVVVVVVVVVVVVKKK:::::::::::KKKVVVVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+@name MOTHERSHIP DOWN
+@subtitle Episode 3 - Strap on the jetpack and blow the reactor core.
+@fog 0.12 0.05 0.14 0.012
+@ambient 0.42 0.36 0.46
+@sun 0.50 0.30 0.40
+@yaw 180
+@maxheight 12
+@boss
+@place g 13 4
+@place g 22 4
+@place g 13 9
+@place g 22 9
+@place g 9 19
+@place g 26 19
+@place O 5 8
+@place 4 30 8
+@place + 17 15
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;T
+T;;;;;;;;;;KKKKKKKKKKKKKK;;;;;;;;;;T
+T;;n;;;;;[;Ka;;;;;;;;;;eK;[;;;;;n;;T
+T;;;;;;;;;;K;];;;;;;;;];K;;;;;;;;;;T
+T;;;d;;;;;;K;;;;;;;;;;;;K;;;;;;d;;;T
+T;;;;;;;;;;K;;;;;Q;;;;;;K;;;;;;;;;;T
+T;;;;;;;;[;K;;;;;;;;;;;;K;[;;;;;;;;T
+T;;;;{;;;;;K;;;;;;;;;;;;K;;;;;{;;;;T
+T;;;;;;;;;;K;];x;;;;x;];K;;;;;;;;;;T
+T;;;x;;;g;;K+;;;;u;;;;;oK;;;g;;x;;;T
+T;;;;;;;;;;KKKKKKKKKKKKKK;;;;;;;;;;T
+T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T
+T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T
+T~~~[~~~~~~~~~[~~~~~~[~~~~~~~~~[~~~T
+T~~~~~~~~[~~~~~~~]~~~~~~~~[~~~~~~~~T
+T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T
+T;;;;;;;;;;;;;;;,,,;;;;;;;;;;;;;;;;T
+T;;;;;;;;;;;;;;;,u,;;;;;;;;;;;;;;;;T
+T;;;;;;;;];;;;;;,,,;;;;;;;];;;;;;;;T
+T;;;;;g;;;;;;;;;,,,;;;;;;;;;;g;;;;;T
+T;;;;;;;;;;;;;;;,5,;;;;;;;;;;;;;;;;T
+T;;n;;;;H;;;;;;;,,,;;;;;;;;A;;;;n;;T
+T;;;;;;;;;;;;;;;,,,;;;;;;;;;;;;;;;;T
+T;;;;;;;;;;;;Cc;,,,;cC;;;;;;;;;;;;;T
+T;;;;;;;;;d;;;;;,J,;;;;;;d;;;;;;;;;T
+T;;;;;;;;;;;;;;;,,,;;;;;;;;;;;;;;;;T
+T;;;;x;;;;;;a;;;,,,;;;e;;;;;;;x;;;;T
+T;;;;;;;;;;;;;;;,P,;;;;;;;;;;;;;;;;T
+T;;;;;;;;;;n;;;;,o,;;;;;n;;;;;;;;;;T
+T;;;;;;;;;;;;;;;,,,;;;;;;;;;;;;;;;;T
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
