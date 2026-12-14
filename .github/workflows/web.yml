@@ -1,0 +1,56 @@
+# Builds the browser (WebAssembly) version and publishes it to the gh-pages branch,
+# which GitHub Pages serves at https://rektdevs.github.io/hail-to-the-pixel/
+name: Build & publish web version
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "levels/**"
+      - "web/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # push the built site to gh-pages
+
+concurrency:
+  group: web-publish
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: "7.0.5"   # the version the web build was tested with
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Emscripten ${{ env.EMSDK_VERSION }}
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+
+      - name: Build (raylib is fetched by CMake)
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          ./web/build_web.sh
+
+      - name: Publish to gh-pages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir site
+          cp build-web/index.html build-web/index.js build-web/index.wasm build-web/index.data site/
+          touch site/.nojekyll
+          cd site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Deploy web build from ${GITHUB_SHA::7}"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

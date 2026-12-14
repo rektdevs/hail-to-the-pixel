@@ -82,7 +82,9 @@ With the [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.
 
 This produces `build-web/index.html` plus `.js`, `.wasm` and `.data` files; serve
 that folder over HTTP (for example `python3 -m http.server -d build-web 8000`).
-The live site is the `gh-pages` branch.
+The live site is the `gh-pages` branch. It is rebuilt and published automatically by
+`.github/workflows/web.yml` whenever game files change on `main` (or run it by hand
+from the Actions tab).
 
 ## Controls
 
