@@ -1,4 +1,5 @@
 build/
+build-web/
 external/
 *.png
 !docs/*.png

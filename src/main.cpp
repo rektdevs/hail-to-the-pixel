@@ -15,8 +15,31 @@
 #include <cstring>
 #include <map>
 
+#include <functional>
+
 #include "Hud.h"
 #include "rlgl.h"
+
+#if defined(__EMSCRIPTEN__)
+#include <emscripten/emscripten.h>
+#include <emscripten/html5.h>
+
+// raylib's web port derives locked-mouse motion from cursor positions, which drifts;
+// read the browser's raw movementX/Y instead.
+static float g_webMouseDX = 0, g_webMouseDY = 0;
+static EM_BOOL OnWebMouseMove(int, const EmscriptenMouseEvent* e, void*) {
+    // Some browsers occasionally report a bogus giant jump (e.g. right after pointer lock): drop it.
+    if (abs((int)e->movementX) > 250 || abs((int)e->movementY) > 250) return 0;
+    g_webMouseDX += (float)e->movementX;
+    g_webMouseDY += (float)e->movementY;
+    return 0;  // let raylib see the event too
+}
+static Vector2 WebTakeMouseDelta() {
+    Vector2 d{g_webMouseDX, g_webMouseDY};
+    g_webMouseDX = g_webMouseDY = 0;
+    return d;
+}
+#endif
 
 namespace {
 
@@ -107,39 +130,58 @@ void SaveScreenshot(const std::string& path) {
 
 }  // namespace
 
+// One frame of the game; returns false when the game should quit.
+static std::function<bool()> g_frame;
+#if defined(__EMSCRIPTEN__)
+static void WebFrame() { g_frame(); }
+#endif
+
 int main(int argc, char** argv) {
-    Options opt = ParseArgs(argc, argv);
-    const bool testMode = opt.frames > 0;
+    // Everything below lives in static storage: in the browser, main() returns
+    // and the frame callback keeps running.
+    static Options opt = ParseArgs(argc, argv);
+    static const bool testMode = opt.frames > 0;
+#if defined(__EMSCRIPTEN__)
+    opt.width = EM_ASM_INT({ return window.innerWidth; });
+    opt.height = EM_ASM_INT({ return window.innerHeight; });
+    const bool web = true;
+#else
+    const bool web = false;
+#endif
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | (testMode ? 0 : FLAG_VSYNC_HINT));
     InitWindow(opt.width, opt.height, "Hail to the Pixel");
     SetExitKey(KEY_NULL);
+#if defined(__EMSCRIPTEN__)
+    emscripten_set_mousemove_callback(EMSCRIPTEN_EVENT_TARGET_DOCUMENT, nullptr, 0, OnWebMouseMove);
+#endif
     SetTargetFPS(testMode ? 0 : 240);
     Audio::Init();
     G.Load();
 
-    const std::string levelDir = FindLevelDir();
-    const int levelCount = CountLevels(levelDir);
+    static const std::string levelDir = FindLevelDir();
+    static const int levelCount = CountLevels(levelDir);
     if (levelCount == 0) {
         TraceLog(LOG_ERROR, "No levels found in %s", levelDir.c_str());
         CloseWindow();
         return 1;
     }
 
-    Game game;
-    int pixelScale = Clamp(opt.scale, 1, 6);
-    int mouseSpeed = 5;
-    bool music = true;
-    RenderTexture2D target{};
-    int targetW = 0, targetH = 0;
+    static Game game;
+    static int pixelScale = Clamp(opt.scale, 1, 6);
+    static int mouseSpeed = 5;
+    static bool music = true;
+    static RenderTexture2D target{};
+    static int targetW = 0, targetH = 0;
 
-    State state = ST_TITLE;
-    int menuSel = 0;
-    Player carry;
-    bool hasCarry = false;
-    float stateTime = 0;
+    static State state = ST_TITLE;
+    static int menuSel = 0;
+    static Player carry;
+    static bool hasCarry = false;
+    static float stateTime = 0;
+    static bool mouseLocked = false;  // browser: pointer lock was granted in this play session
 
-    auto startLevel = [&](int idx, const Player* c) {
+    static std::function<void(int, const Player*)> startLevel = [](int idx, const Player* c) {
         game.LoadLevel(idx, levelDir, c);
         if (c) { carry = *c; hasCarry = true; } else hasCarry = false;
         if (opt.god) game.player.god = true;
@@ -151,6 +193,7 @@ int main(int argc, char** argv) {
         }
         state = ST_PLAYING;
         stateTime = 0;
+        mouseLocked = false;
         if (!testMode) DisableCursor();
     };
 
@@ -172,8 +215,15 @@ int main(int argc, char** argv) {
         game.UpdateCamera();
     }
 
-    int frame = 0;
-    while (!WindowShouldClose()) {
+    static int frame = 0;
+    auto cleanup = []() {
+        if (targetW) UnloadRenderTexture(target);
+        game.Unload();
+        G.Unload();
+        Audio::Shutdown();
+        CloseWindow();
+    };
+    g_frame = [web]() -> bool {
         float dt = testMode ? 1.0f / 60.0f : fminf(GetFrameTime(), 1.0f / 20.0f);
         stateTime += dt;
         const int sw = GetScreenWidth(), sh = GetScreenHeight();
@@ -204,14 +254,14 @@ int main(int argc, char** argv) {
             case ST_TITLE: {
                 menu.push_back("NEW GAME");
                 optionItems(menu);
-                menu.push_back("QUIT");
+                if (!web) menu.push_back("QUIT");
                 if (up) { menuSel = (menuSel + (int)menu.size() - 1) % (int)menu.size(); Audio::Play(SFX_MENU, 0.6f); }
                 if (down) { menuSel = (menuSel + 1) % (int)menu.size(); Audio::Play(SFX_MENU, 0.6f); }
                 if ((left || right) && menuSel >= 1 && menuSel <= 3) adjustOption(menuSel - 1, right ? 1 : -1);
                 if (confirm) {
                     Audio::Play(SFX_SWITCH, 0.8f);
                     if (menuSel == 0) startLevel(0, nullptr);
-                    else if (menuSel == 4) goto quit;
+                    else if (menuSel == 4) { if (!web) return false; }
                     else adjustOption(menuSel - 1, 1);
                 }
                 game.time += dt;
@@ -229,7 +279,14 @@ int main(int argc, char** argv) {
                 if (testMode) {
                     ApplyScriptInput(opt.input, in);
                 } else {
+#if defined(__EMSCRIPTEN__)
+                    in.look = WebTakeMouseDelta();
+#else
                     in.look = GetMouseDelta();
+#endif
+                    // Ignore the first moments of play (stale cursor jump) and, in the browser,
+                    // any movement while the mouse isn't captured.
+                    if (stateTime < 0.25f || (web && !IsCursorHidden())) in.look = Vector2{0, 0};
                     in.turn = (IsKeyDown(KEY_LEFT) ? 1.f : 0.f) - (IsKeyDown(KEY_RIGHT) ? 1.f : 0.f);
                     in.lookUp = (IsKeyDown(KEY_PAGE_UP) ? 1.f : 0.f) - (IsKeyDown(KEY_PAGE_DOWN) ? 1.f : 0.f);
                     in.move.y = (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP) ? 1.f : 0.f) - (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN) ? 1.f : 0.f);
@@ -248,6 +305,12 @@ int main(int argc, char** argv) {
                         EnableCursor();
                         break;
                     }
+                }
+                if (web && !testMode) {
+                    // Browsers release the mouse on Esc; treat that as a pause.
+                    if (IsCursorHidden()) mouseLocked = true;
+                    else if (mouseLocked && !game.player.dead) { state = ST_PAUSED; menuSel = 0; break; }
+                    else if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) DisableCursor();
                 }
                 if (IsKeyPressed(KEY_F2)) pixelScale = pixelScale % 6 + 1;
                 game.Update(dt, !game.levelComplete);
@@ -269,8 +332,9 @@ int main(int argc, char** argv) {
                 if (up) { menuSel = (menuSel + (int)menu.size() - 1) % (int)menu.size(); Audio::Play(SFX_MENU, 0.6f); }
                 if (down) { menuSel = (menuSel + 1) % (int)menu.size(); Audio::Play(SFX_MENU, 0.6f); }
                 if ((left || right) && menuSel >= 1 && menuSel <= 3) adjustOption(menuSel - 1, right ? 1 : -1);
-                bool resume = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P) || (confirm && menuSel == 0);
-                if (resume) { state = ST_PLAYING; DisableCursor(); }
+                bool resume = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P) || (confirm && menuSel == 0) ||
+                              (web && IsMouseButtonPressed(MOUSE_BUTTON_LEFT));
+                if (resume) { state = ST_PLAYING; mouseLocked = false; DisableCursor(); }
                 else if (confirm && menuSel == 4) {
                     game.LoadLevel(0, levelDir, nullptr);
                     game.quipT = 0;
@@ -335,6 +399,9 @@ int main(int argc, char** argv) {
                 break;
             case ST_PLAYING:
                 DrawHud(game, sw, sh);
+                if (web && !testMode && !IsCursorHidden() && !game.player.dead)
+                    DrawTextCentered("CLICK TO CAPTURE THE MOUSE", sw / 2, sh / 2 + (int)(60 * u), (int)(30 * u),
+                                     Fade01(Color{255, 210, 60, 255}, 0.6f + 0.4f * sinf(stateTime * 5)), 3);
                 if (stateTime < 4.0f) {
                     float a = Clamp(4.0f - stateTime, 0, 1);
                     DrawTextCentered(game.level.name.c_str(), sw / 2, (int)(200 * u), (int)(50 * u), Fade01(Color{255, 210, 60, 255}, a), 4);
@@ -346,6 +413,7 @@ int main(int argc, char** argv) {
                 DrawRectangle(0, 0, sw, sh, Color{0, 0, 0, 150});
                 DrawTextCentered("PAUSED", sw / 2, (int)(180 * u), (int)(80 * u), Color{255, 210, 60, 255}, 4);
                 DrawMenu(menu, menuSel, sw, (int)(320 * u), (int)(30 * u));
+                if (web) DrawTextCentered("Click to resume", sw / 2, (int)(560 * u), (int)(20 * u), WHITE, 2);
                 break;
             case ST_LEVEL_DONE: {
                 DrawRectangle(0, 0, sw, sh, Color{0, 0, 0, 170});
@@ -381,14 +449,18 @@ int main(int argc, char** argv) {
         if (last) {
             TraceLog(LOG_INFO, "TEST: frames=%d wall=%.2fs state=%d kills=%d/%d hp=%.0f bossDefeated=%d", frame,
                      GetTime(), (int)state, game.player.kills, game.enemiesTotal, game.player.health, (int)game.bossDefeated);
-            break;
+            return false;
         }
+        return true;
+    };
+
+#if defined(__EMSCRIPTEN__)
+    (void)cleanup;
+    emscripten_set_main_loop(WebFrame, 0, 1);
+#else
+    while (!WindowShouldClose() && g_frame()) {
     }
-quit:
-    if (targetW) UnloadRenderTexture(target);
-    game.Unload();
-    G.Unload();
-    Audio::Shutdown();
-    CloseWindow();
+    cleanup();
+#endif
     return 0;
 }

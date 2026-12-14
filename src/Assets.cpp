@@ -13,7 +13,7 @@ Rng g_rng;
 // ---------------------------------------------------------------------------
 // Shader: per-pixel point lights + moon light + exponential fog.
 // ---------------------------------------------------------------------------
-static const char* kVS = R"(#version 330
+static const char* kVS = R"(
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
 in vec3 vertexNormal;
@@ -34,7 +34,7 @@ void main() {
 }
 )";
 
-static const char* kFS = R"(#version 330
+static const char* kFS = R"(
 #define MAXL 16
 in vec3 fragPosition;
 in vec2 fragTexCoord;
@@ -515,7 +515,12 @@ void Assets::Load() {
     mesh[MS_TORUS] = GenMeshTorus(0.25f, 1.0f, 12, 6);
     mesh[MS_SKY] = GenSkyDome(16, 32);
 
-    shader = LoadShaderFromMemory(kVS, kFS);
+#if defined(__EMSCRIPTEN__)
+    const std::string header = "#version 300 es\nprecision highp float;\nprecision highp int;\n";  // WebGL 2
+#else
+    const std::string header = "#version 330\n";
+#endif
+    shader = LoadShaderFromMemory((header + kVS).c_str(), (header + kFS).c_str());
     shader.locs[SHADER_LOC_MATRIX_MODEL] = GetShaderLocation(shader, "matModel");
     shader.locs[SHADER_LOC_MATRIX_NORMAL] = GetShaderLocation(shader, "matNormal");
     shader.locs[SHADER_LOC_VECTOR_VIEW] = GetShaderLocation(shader, "viewPos");

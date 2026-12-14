@@ -39,6 +39,12 @@ a jetpack and fly into the crashed mothership's compound to destroy its **reacto
   are generated at start-up, so the game ships no asset files except two
   text-file levels.
 
+## Play in your browser
+
+**https://rektdevs.github.io/hail-to-the-pixel/**: click to start, then click again
+in-game to capture the mouse. Best on desktop Chrome, Firefox or Edge with a mouse
+and keyboard. Press Esc to release the mouse (this pauses the game).
+
 ## Building
 
 Requirements: a C++17 compiler, CMake 3.16+, and OpenGL 3.3. raylib 5.5 is
@@ -65,6 +71,18 @@ cmake --build build -j
 **Windows** (Visual Studio 2019+) and **macOS** (Xcode command-line tools) use the
 same two CMake commands; the executable lands in `build/` (or `build/Release/`).
 The `levels/` folder is copied next to the executable automatically.
+
+### Browser (WebAssembly) build
+
+With the [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) active:
+
+```bash
+./web/build_web.sh
+```
+
+This produces `build-web/index.html` plus `.js`, `.wasm` and `.data` files; serve
+that folder over HTTP (for example `python3 -m http.server -d build-web 8000`).
+The live site is the `gh-pages` branch.
 
 ## Controls
 

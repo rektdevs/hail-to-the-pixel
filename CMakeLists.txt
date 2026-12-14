@@ -8,6 +8,11 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # --- raylib (window, input, audio, GL) -------------------------------------
+if(EMSCRIPTEN)
+  # Browser build: WebGL 2 (OpenGL ES 3.0)
+  set(PLATFORM "Web" CACHE STRING "" FORCE)
+  set(OPENGL_VERSION "ES 3.0" CACHE STRING "" FORCE)
+endif()
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
 if(EXISTS ${CMAKE_SOURCE_DIR}/external/raylib/CMakeLists.txt)
@@ -21,10 +26,25 @@ else()
   FetchContent_MakeAvailable(raylib)
 endif()
 
-find_package(OpenGL REQUIRED)
-
 file(GLOB GAME_SOURCES ${CMAKE_SOURCE_DIR}/src/*.cpp)
 add_executable(hail_to_the_pixel ${GAME_SOURCES})
+
+if(EMSCRIPTEN)
+  target_link_libraries(hail_to_the_pixel PRIVATE raylib)
+  set_target_properties(hail_to_the_pixel PROPERTIES OUTPUT_NAME "index" SUFFIX ".html")
+  target_link_options(hail_to_the_pixel PRIVATE
+    -sUSE_GLFW=3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2
+    -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728 -sSTACK_SIZE=1048576
+    -sEXPORTED_RUNTIME_METHODS=HEAPF32  # miniaudio (raylib audio) reads Module.HEAPF32
+    --preload-file ${CMAKE_SOURCE_DIR}/levels@/levels
+    --shell-file ${CMAKE_SOURCE_DIR}/web/shell.html)
+  set_property(TARGET hail_to_the_pixel APPEND PROPERTY LINK_DEPENDS
+    ${CMAKE_SOURCE_DIR}/web/shell.html ${CMAKE_SOURCE_DIR}/levels/level1.txt
+    ${CMAKE_SOURCE_DIR}/levels/level2.txt ${CMAKE_SOURCE_DIR}/levels/level3.txt)
+  return()
+endif()
+
+find_package(OpenGL REQUIRED)
 target_link_libraries(hail_to_the_pixel PRIVATE raylib OpenGL::GL)
 if(MSVC)
   target_compile_options(hail_to_the_pixel PRIVATE /W3)

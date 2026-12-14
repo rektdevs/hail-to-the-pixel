@@ -5,6 +5,8 @@
 #  define NOUSER
 #  include <windows.h>
 #  include <GL/gl.h>
+#elif defined(__EMSCRIPTEN__)
+#  include <GLES3/gl3.h>
 #elif defined(__APPLE__)
 #  include <OpenGL/gl.h>
 #else
